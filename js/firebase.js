@@ -5,7 +5,7 @@ import { getAuth } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth
 import { getFirestore } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAO-mx2tI5kcswGh3Atp9LLHmTe5VLcLHw",
+  apiKey: "AIzaSyAO-mx2tI5kcswGh3Atp9lLHmTe5VLcLHw",
   authDomain: "tharmov-invoice-studio.firebaseapp.com",
   projectId: "tharmov-invoice-studio",
   storageBucket: "tharmov-invoice-studio.firebasestorage.app",
