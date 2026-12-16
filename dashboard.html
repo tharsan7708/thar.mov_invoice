@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0b0d">
+  <title>Dashboard | Thar.mov Invoice Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="app-page">
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand-lockup sidebar-brand" href="dashboard.html">
+        <div class="brand-mark" aria-hidden="true">T<span>.</span></div>
+        <div><div class="brand-name">Thar<span>.mov</span></div><div class="brand-caption">INVOICE STUDIO</div></div>
+      </a>
+      <nav class="side-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="dashboard.html"><span>▦</span> Dashboard</a>
+        <a class="nav-link disabled-link" href="#" aria-disabled="true"><span>＋</span> New invoice</a>
+        <a class="nav-link disabled-link" href="#" aria-disabled="true"><span>▤</span> Invoices</a>
+        <a class="nav-link disabled-link" href="#" aria-disabled="true"><span>♧</span> My clients</a>
+        <a class="nav-link disabled-link" href="#" aria-disabled="true"><span>⚙</span> Settings</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-user"><strong>THARSAN</strong><span>Thar.mov workspace</span></div>
+        <button class="btn btn-quiet logout-button" data-logout type="button">↪ Log out</button>
+      </div>
+    </aside>
+    <main class="main-content">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="mobile-menu" type="button" aria-label="Open navigation">☰</button>
+        <div class="topbar-title"><span class="eyebrow">THAR.MOV / WORKSPACE</span><span class="topbar-page">Dashboard</span></div>
+        <button class="btn btn-primary" type="button" disabled title="Invoice creation is coming in the next build">＋ New invoice</button>
+      </header>
+      <section class="dashboard-content">
+        <div class="welcome-row">
+          <div>
+            <p class="eyebrow" id="today-label">YOUR BUSINESS OVERVIEW</p>
+            <h1 class="welcome-title"><span id="greeting">Good day</span>, Tharsan<span class="gold">!</span></h1>
+            <p class="muted">Here’s how your freelance business is doing.</p>
+          </div>
+          <div class="date-chip" id="today-date"></div>
+        </div>
+
+        <section class="filter-panel" aria-label="Dashboard date filters">
+          <div class="filter-heading"><div><span class="section-kicker">PERFORMANCE</span><h2>Financial overview</h2></div><button id="reset-filters" class="text-button" type="button">Reset filters</button></div>
+          <div class="filter-controls">
+            <label><span>Period</span><select id="period-filter"><option value="all">All time</option><option value="month">This month</option><option value="year">This year</option><option value="custom">Custom range</option></select></label>
+            <label class="custom-date" id="from-wrap" hidden><span>From</span><input id="date-from" type="date"></label>
+            <label class="custom-date" id="to-wrap" hidden><span>To</span><input id="date-to" type="date"></label>
+          </div>
+          <p class="muted small" id="filter-caption">Showing all recorded invoices</p>
+        </section>
+
+        <section class="metric-grid" aria-label="Invoice totals">
+          <article class="metric-card"><div class="metric-label">TOTAL BILLED</div><div class="metric-value" id="total-billed">₹0.00</div><div class="metric-note">Across all invoices</div></article>
+          <article class="metric-card"><div class="metric-label">TOTAL PAID</div><div class="metric-value green" id="total-paid">₹0.00</div><div class="metric-note">Received from clients</div></article>
+          <article class="metric-card"><div class="metric-label">PENDING</div><div class="metric-value red" id="total-pending">₹0.00</div><div class="metric-note">Yet to be collected</div></article>
+        </section>
+
+        <section class="chart-panel">
+          <div class="panel-heading"><div><span class="section-kicker">CASH FLOW</span><h2>Billing activity</h2></div><span class="chart-legend"><i></i> Billed</span></div>
+          <div class="chart-placeholder" id="chart-placeholder"><div class="chart-empty-icon">⌁</div><p>Your billing activity will appear here.</p><span>Connect Firebase and add invoices to see your trend.</span></div>
+        </section>
+
+        <section class="table-panel">
+          <div class="panel-heading"><div><span class="section-kicker">FOLLOW UP</span><h2>Outstanding invoices</h2></div><span class="count-pill" id="pending-count">0 pending</span></div>
+          <div class="table-scroll"><table><thead><tr><th>INVOICE</th><th>CLIENT</th><th>DATE</th><th>INVOICE TOTAL</th><th>PAID</th><th>BALANCE DUE</th><th>STATUS</th></tr></thead><tbody id="pending-invoices"><tr><td colspan="7" class="empty-cell">No outstanding invoices yet. Your pending bills will appear here.</td></tr></tbody></table></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="logout-modal" hidden>
+    <section class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="logout-title">
+      <div class="modal-icon">✓</div>
+      <p class="eyebrow">THAR.MOV INVOICE STUDIO</p>
+      <h2 id="logout-title">Thank you, Tharsan!</h2>
+      <p class="muted">Are you sure you want to log out of your workspace?</p>
+      <div class="modal-actions"><button class="btn btn-quiet" id="cancel-logout" type="button">Stay here</button><button class="btn btn-primary" id="confirm-logout" type="button">Yes, log out</button></div>
+    </section>
+  </div>
+  <script type="module" src="js/dashboard.js"></script>
+</body>
+</html>
