@@ -120,7 +120,7 @@ function printInvoice(inv){
   const client=clients.find(c=>c.id===inv.clientId)||{name:inv.clientName||"",email:"",phone:"",address:""};
   const w=window.open("","_blank","width=1000,height=800");
   if(!w){notify("Please allow pop-ups to print or save invoices as PDF.",true);return;}
-  const itemRows=(inv.items||[]).map(x=>'<tr><td class="description">'+safe(x.description)+'</td><td class="number">'+safe(x.qty)+'</td><td class="number">'+money(x.rate)+'</td><td class="number">'+money((Number(x.qty)||0)*(Number(x.rate)||0))+'</td></tr>').join("");
+  const itemRows=(inv.items||[]).map(x=>'<tr><td class="description"><div class="description-box">'+safe(x.description)+'</div></td><td class="number">'+safe(x.qty)+'</td><td class="number">'+money(x.rate)+'</td><td class="number">'+money((Number(x.qty)||0)*(Number(x.rate)||0))+'</td></tr>').join("");
   const s=settings;
   const logo=s.logoUrl||new URL("assets/tharmov-logo.webp",location.href).href;
   const taxAmount=(Number(inv.total)||0)-(Number(inv.subtotal)||0);
@@ -155,7 +155,7 @@ function printInvoice(inv){
   td{padding:11px 9px;border-bottom:1px solid #e9e9e9;font-size:10px;vertical-align:top}
   tbody tr{break-inside:avoid}
   .number{text-align:right;white-space:nowrap}
-  .description{width:52%}
+  .description{width:52%;border-bottom:0;padding:5px 6px;vertical-align:stretch}\n  .description-box{display:block;width:100%;min-height:13mm;padding:9px 10px;border:1px solid #d7d0c4;border-radius:3px;background:#fff;color:#202020;white-space:pre-wrap;overflow-wrap:anywhere}
   .summary-row{display:flex;justify-content:flex-end;margin-top:9mm}
   .totals{width:76mm}
   .total-line{display:flex;justify-content:space-between;gap:20px;padding:5px 2px;color:#555;font-size:10px}
