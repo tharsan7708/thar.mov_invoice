@@ -127,7 +127,7 @@ function printInvoice(inv){
   if(!w){notify("Please allow pop-ups to print or save invoices as PDF.",true);return;}
   const s=settings, logo=s.logoUrl||new URL("assets/tharmov-logo.webp",location.href).href;
   const businessName=s.businessName||"Thar.mov";
-  const billedBy=[s.ownerName||"THARSAN",s.phone||"+91 93458 49630",s.phone2||"+91 73583 90770",s.email||"tharsan7708@gmail.com",s.address].filter(Boolean).join("\n");
+  const billedBy=["THARSAN","+91 93458 49630","+91 73583 90770","tharsan7708@gmail.com",s.address].filter(Boolean).join("\n");
   const billedTo=[client.phone,client.email,client.address].filter(Boolean).join("\n");
   const itemRows=(inv.items||[]).map((x,i)=>'<tr><td class="serial">'+(i+1)+'</td><td><div class="description-box">'+safe(x.description)+'</div></td><td>'+safe(x.length||"—")+'</td><td class="number">'+money(x.rate)+'</td><td class="number">'+safe(x.qty)+'</td><td class="number amount">'+money((Number(x.qty)||0)*(Number(x.rate)||0))+'</td></tr>').join("");
   const total=Number(inv.total)||0, paid=Number(inv.paid)||0, balance=Math.max(0,total-paid);
@@ -172,7 +172,7 @@ tbody tr{break-inside:avoid}th:nth-child(1),td.serial{width:8%;text-align:center
 </style></head><body><main class="invoice-sheet">
 <header class="invoice-head"><div class="brand"><img src="${safe(logo)}" alt="Thar.mov logo"><div><div class="brand-name">${safe(businessName)}</div><div class="brand-tag">SHOOT / EDIT / CREATE</div></div></div>
 <div class="invoice-meta"><h1>INVOICE</h1><p>No. <strong>${safe(inv.number)}</strong></p><p>${safe(inv.date||"—")}</p></div></header>
-<section class="parties"><div><p class="party-label">BILLED BY</p><p class="party-name">${safe(s.ownerName||businessName)}</p><p class="party-details">${safe(billedBy)}</p></div>
+<section class="parties"><div><p class="party-label">BILLED BY</p><p class="party-name">THARSAN</p><p class="party-details">${safe(billedBy)}</p></div>
 <div class="party-right"><p class="party-label">BILLED TO</p><p class="party-name">${safe(client.name||"—")}</p><p class="party-details">${safe(billedTo)}</p></div></section>
 <p class="items-title">Invoice items</p>
 <table><thead><tr><th>S.No</th><th>Description</th><th>Length</th><th class="number">Price</th><th class="number">Qty</th><th class="number">Amount</th></tr></thead><tbody>${itemRows}</tbody></table>
