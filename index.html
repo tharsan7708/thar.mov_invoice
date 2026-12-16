@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0b0d">
+  <title>Sign in | Thar.mov Invoice Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="login-page">
+  <main class="login-shell">
+    <section class="login-card" aria-labelledby="login-title">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">T<span>.</span></div>
+        <div><div class="brand-name">Thar<span>.mov</span></div><div class="brand-caption">INVOICE STUDIO</div></div>
+      </div>
+      <div class="login-intro">
+        <p class="eyebrow">WELCOME BACK</p>
+        <h1 id="login-title">Your work, <span>beautifully</span> billed.</h1>
+        <p class="muted">Sign in to manage your invoices, clients and payments.</p>
+      </div>
+      <form id="login-form" class="login-form" novalidate>
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" placeholder="Enter your username" autocomplete="username" required>
+        <label for="password">Password</label>
+        <div class="password-wrap">
+          <input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+          <button class="password-toggle" id="toggle-password" type="button" aria-label="Show password">Show</button>
+        </div>
+        <p id="login-error" class="form-error" role="alert" aria-live="polite"></p>
+        <button class="btn btn-primary login-submit" id="login-submit" type="submit"><span>Sign in</span><span aria-hidden="true">↗</span></button>
+      </form>
+      <p class="login-footnote"><span class="secure-dot"></span> Private workspace · Secure sign in</p>
+    </section>
+    <footer class="login-footer">© <span id="year"></span> Thar.mov · SHOOT / EDIT / CREATE</footer>
+  </main>
+  <script type="module" src="js/auth.js"></script>
+</body>
+</html>
