@@ -1,44 +1,47 @@
 # Thar.mov Invoice Studio
 
-Responsive freelance billing and invoice management for Thar.mov.
+Responsive, dark-and-gold freelance invoicing workspace for Thar.mov.
 
-## Current build
+## Current features
 
-- Responsive dark-and-gold login page.
-- Username gate for `thar.mov`; Firebase Authentication validates the password.
-- Dashboard shell with morning/afternoon/evening greeting.
-- Responsive sidebar and logout confirmation.
-- Period filter controls (all time, month, year, custom range).
-- Metric cards, billing chart placeholder and outstanding-invoice table placeholder.
+- Firebase Email/Password sign-in.
+- Dashboard with live billed, paid and pending totals, date filters, recent outstanding invoices and six-month billing activity.
+- Client directory with add, edit, search and delete.
+- Invoice creation with multiple line items, quantity, rate, tax, paid amount and balance due.
+- Invoice search and status filtering, edit/delete, and print-to-PDF.
+- Business settings for business name, owner, email, phone, address, currency, invoice prefix and hosted logo URL.
+- Responsive navigation for desktop and mobile.
 
 ## Technology
 
-- HTML, CSS and JavaScript modules
-- Firebase Authentication and Cloud Firestore
-- Chart.js (planned for dashboard analytics)
-- jsPDF / HTML-to-PDF (planned for invoices and receipts)
-- GitHub Pages hosting
+- HTML, CSS and JavaScript ES modules.
+- Firebase Authentication and Cloud Firestore (Firebase Web SDK 11.6.0).
+- Browser print dialog for saving invoices as PDF.
+
+## Firebase data layout
+
+The app stores data under the signed-in Firebase user's UID:
+
+- `users/{uid}/clients/{clientId}`
+- `users/{uid}/invoices/{invoiceId}`
+- `users/{uid}/settings/profile`
+
+This keeps each account's workspace data separate. The app expects Firestore rules that permit an authenticated user to read and write only documents under their own UID. A matching example is included in `firestore.rules`. Publish the contents of that file in Firebase Console → Firestore Database → Rules if your current rules do not already support this path.
 
 ## Firebase setup
 
-1. Create a Firebase project and register a Web App.
-2. Enable **Authentication → Email/Password**.
-3. Create the single sign-in user with email `thar.mov@login.tharmov.app` and the password you choose for the Thar.mov login.
-4. Add your Firebase web app configuration to `js/firebase.js`, replacing each `YOUR_...` placeholder.
-5. Create Firestore and apply restrictive security rules so only the authenticated owner can read/write the app data.
-6. Keep passwords and service-account keys out of GitHub. Firebase web config is client-side configuration; Firestore security rules are what protect the data.
+1. Enable Email/Password under Authentication → Sign-in method.
+2. Create the sign-in user with email `thar.mov@login.tharmov.app`.
+3. Register a Firebase Web App and keep its web configuration in `js/firebase.js`.
+4. Create Firestore and publish owner-scoped rules.
+5. Sign in to the website and add clients before creating invoices.
 
-The website login accepts the username `thar.mov` and passes the entered password to Firebase Authentication. Incorrect usernames and passwords display **Incorrect username or password**.
+The website login uses username `thar.mov` and Firebase Authentication validates the password. The password is never stored in this repository.
 
-## GitHub Pages
+## GitHub Pages deployment
 
-In repository Settings → Pages, choose **Deploy from a branch**, select `main` and `/ (root)`. Save and wait for the Pages deployment. The site uses relative paths and can be served from a GitHub Pages project URL.
+The frontend is static and can be hosted on GitHub Pages. In repository Settings → Pages, select **Deploy from a branch**, branch `main`, folder `/ (root)`, then save. The Firebase project provides authentication and database services; GitHub Pages serves the frontend.
 
-## Planned next modules
+## Logo asset
 
-1. Firestore schema and dashboard totals with month/year/custom date filtering.
-2. Clients directory and reusable client selection.
-3. Invoice editor, calculations, preview and PDF download.
-4. Instalment payment ledger and receipts showing transaction amount, cumulative paid amount and remaining due.
-5. Settings for company details, logo, PhonePe QR, bank details and the original signature image.
-6. Mobile/laptop testing and deployment verification.
+The workspace currently looks for `assets/tharmov-logo.webp`. Add your original logo image at that exact path to replace the temporary “T.” mark. The dashboard screenshot is not used as the logo.
