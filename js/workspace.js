@@ -6,7 +6,7 @@ const $ = s => document.querySelector(s);
 const money = n => new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR"}).format(Number(n)||0);
 const safe = v => String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today = () => new Date().toISOString().slice(0,10);
-let currentUser=null, clients=[], invoices=[], settings={}, activeView="dashboard", toastTimer;
+let currentUser=null, clients=[], invoices=[], settings={}, activeView="dashboard", toastTimer, invoiceSaving=false;
 let clientCol, invoiceCol, settingsRef;
 
 function notify(message, error=false){
@@ -88,6 +88,7 @@ async function loadData(){
   $("#business-email").value=settings.email||currentUser.email||"";$("#business-phone").value=settings.phone||"";
   $("#business-address").value=settings.address||"";$("#business-currency").value=settings.currency||"INR";
   $("#logo-url").value=settings.logoUrl||"";$("#signature-url").value=settings.signatureUrl||"";$("#invoice-prefix").value=(!settings.invoicePrefix||settings.invoicePrefix==="THAR")?"TM":settings.invoicePrefix;
+  $("#business-phone2").value=settings.phone2||"";$("#phonepe-qr-url").value=settings.phonepeQrUrl||"";$("#bank-holder").value=settings.bankHolder||"";$("#bank-name").value=settings.bankName||"";$("#bank-account").value=settings.bankAccount||"";$("#bank-ifsc").value=settings.bankIfsc||"";$("#bank-branch").value=settings.bankBranch||"";$("#upi-id").value=settings.upiId||"";
   $("#account-email").textContent=currentUser.email||"Signed in";renderAll();
 }
 function updateItemSerials(){
@@ -126,11 +127,13 @@ function printInvoice(inv){
   if(!w){notify("Please allow pop-ups to print or save invoices as PDF.",true);return;}
   const s=settings, logo=s.logoUrl||new URL("assets/tharmov-logo.webp",location.href).href;
   const businessName=s.businessName||"Thar.mov";
-  const billedBy=[s.ownerName,s.phone,s.email,s.address].filter(Boolean).join("\n");
+  const billedBy=[s.ownerName||"THARSAN",s.phone||"+91 93458 49630",s.phone2||"+91 73583 90770",s.email||"tharsan7708@gmail.com",s.address].filter(Boolean).join("\n");
   const billedTo=[client.phone,client.email,client.address].filter(Boolean).join("\n");
   const itemRows=(inv.items||[]).map((x,i)=>'<tr><td class="serial">'+(i+1)+'</td><td><div class="description-box">'+safe(x.description)+'</div></td><td>'+safe(x.length||"—")+'</td><td class="number">'+money(x.rate)+'</td><td class="number">'+safe(x.qty)+'</td><td class="number amount">'+money((Number(x.qty)||0)*(Number(x.rate)||0))+'</td></tr>').join("");
   const total=Number(inv.total)||0, paid=Number(inv.paid)||0, balance=Math.max(0,total-paid);
   const status=balance<=0?"PAID":"PAYMENT PENDING", statusColor=balance<=0?"#29966b":"#c85b55";
+  const paymentDetails=[s.bankHolder,s.bankName,s.bankAccount,s.bankIfsc,s.bankBranch,s.upiId].filter(Boolean);
+  const paymentBlock=(s.phonepeQrUrl||paymentDetails.length)?`<section class="payment-block">${s.phonepeQrUrl?`<div class="qr-wrap"><img src="${safe(s.phonepeQrUrl)}" alt="PhonePe payment QR"><strong>SCAN TO PAY VIA PHONEPE</strong></div>`:""}${paymentDetails.length?`<div class="bank-details"><strong>PAY VIA UPI / BANK TRANSFER</strong>${s.bankHolder?`<p>A/C Holder: ${safe(s.bankHolder)}</p>`:""}${s.bankName?`<p>Bank: ${safe(s.bankName)}</p>`:""}${s.bankAccount?`<p>A/C No: ${safe(s.bankAccount)}</p>`:""}${s.bankIfsc?`<p>IFSC: ${safe(s.bankIfsc)}</p>`:""}${s.bankBranch?`<p>Branch: ${safe(s.bankBranch)}</p>`:""}${s.upiId?`<p>UPI ID: ${safe(s.upiId)}</p>`:""}</div>`:""}</section>`:"";
   const signature=s.signatureUrl?'<img class="signature-image" src="'+safe(s.signatureUrl)+'" alt="Authorized signature">':'<div class="signature-line"></div>';
   w.document.open();
   w.document.write(`<!doctype html>
@@ -158,7 +161,8 @@ tbody tr{break-inside:avoid}th:nth-child(1),td.serial{width:8%;text-align:center
 .total-line{display:flex;justify-content:space-between;gap:15px;padding:4px 2px;font-size:9px;color:#777}.total-line strong{color:#333;font-weight:600}
 .total-line.grand{background:#171717;color:#dca63b;border-radius:4px;padding:8px 9px;margin:4px 0;font-size:12px;font-weight:700}.total-line.grand strong{color:#e6ad3e;font-size:13px}
 .payment-status{text-align:right;margin-top:7px;font-size:9px;font-weight:700;letter-spacing:.5px;color:${statusColor}}
-.notes{margin-top:12mm;color:#777;font-size:9px;white-space:pre-line}
+.notes{margin-top:8mm;color:#777;font-size:9px;white-space:pre-line}
+.payment-block{display:flex;align-items:center;gap:12mm;margin-top:10mm;break-inside:avoid}.qr-wrap{width:35mm;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:7px;text-align:center}.qr-wrap img{width:30mm;height:30mm;object-fit:contain}.bank-details{font-size:8px;line-height:1.5;color:#666}.bank-details strong{display:block;color:#333;margin-bottom:4px}.bank-details p{margin:1px 0}
 .footer{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-top:16mm;break-inside:avoid}
 .thanks{font-size:9px;color:#999;max-width:90mm}.signature{width:54mm;text-align:center;color:#777;font-size:9px}
 .signature-image{display:block;max-width:48mm;max-height:18mm;object-fit:contain;margin:0 auto 3px}.signature-line{height:16mm;border-bottom:1px solid #999;margin-bottom:4px}
@@ -179,7 +183,7 @@ tbody tr{break-inside:avoid}th:nth-child(1),td.serial{width:8%;text-align:center
 <div class="total-line"><span>Amount paid</span><strong>${money(paid)}</strong></div>
 <div class="total-line"><span>Balance</span><strong>${money(balance)}</strong></div>
 <div class="payment-status">${status}</div></div></div>
-<p class="notes">${safe(inv.notes||"Thank you for the opportunity to work together.")}</p>
+<p class="notes">${inv.notes?safe(inv.notes):""}</p>${paymentBlock}
 <footer class="footer"><div class="thanks">Thank you for the opportunity to work together.<br>Generated via Thar.mov Invoice Studio.</div><div class="signature">${signature}<div class="signature-label">${safe(s.ownerName||"Authorized signature")}</div></div></footer>
 <div class="bottom-line">${safe(businessName)}${s.phone?" · "+safe(s.phone):""}${s.email?" · "+safe(s.email):""}</div>
 </main><script>window.addEventListener("load",()=>setTimeout(()=>window.print(),400));<\/script></body></html>`);
@@ -196,11 +200,21 @@ $("#invoice-search").addEventListener("input",renderInvoices);$("#invoice-status
 $("#add-item").addEventListener("click",()=>addItemRow());$("#invoice-tax").addEventListener("input",calculateInvoice);
 $("#clear-invoice").addEventListener("click",resetInvoice);
 $("#invoice-form").addEventListener("submit",async e=>{
-  e.preventDefault();const calc=calculateInvoice(), client=clients.find(c=>c.id===$("#invoice-client").value);
+  e.preventDefault();
+  if(invoiceSaving)return;
+  const calc=calculateInvoice(), client=clients.find(c=>c.id===$("#invoice-client").value);
   if(!client){notify("Please choose a client.",true);return;}if(!calc.items.length){notify("Add at least one valid invoice item.",true);return;}
   const paid=Math.max(0,Number($("#invoice-paid").value)||0);if(paid>calc.total){notify("Amount paid cannot exceed the invoice total.",true);return;}
-  const data={number:$("#invoice-number").value.trim(),date:$("#invoice-date").value,dueDate:$("#due-date").value,clientId:client.id,clientName:client.name,items:calc.items,subtotal:calc.subtotal,tax:calc.tax,total:calc.total,paid,notes:$("#invoice-notes").value.trim(),updatedAt:serverTimestamp()};
-  try{const id=$("#invoice-id").value;if(id)await updateDoc(doc(invoiceCol,id),data);else await addDoc(invoiceCol,{...data,createdAt:serverTimestamp()});await loadData();notify(id?"Invoice updated.":"Invoice saved.");resetInvoice();showView("invoices");}catch(err){console.error(err);notify("Could not save invoice. Check your Firestore rules and try again.",true);}
+  const id=$("#invoice-id").value, number=$("#invoice-number").value.trim();
+  if(!id&&invoices.some(inv=>String(inv.number||"").toLowerCase()===number.toLowerCase())){notify("This invoice number already exists. The existing invoice was not duplicated.",true);return;}
+  const data={number,date:$("#invoice-date").value,dueDate:$("#due-date").value,clientId:client.id,clientName:client.name,items:calc.items,subtotal:calc.subtotal,tax:calc.tax,total:calc.total,paid,notes:$("#invoice-notes").value.trim(),updatedAt:serverTimestamp()};
+  const saveButton=$("#save-invoice");invoiceSaving=true;saveButton.disabled=true;saveButton.dataset.originalText=saveButton.textContent;saveButton.textContent="Saving…";
+  try{
+    if(id)await updateDoc(doc(invoiceCol,id),data);
+    else await setDoc(doc(invoiceCol,encodeURIComponent(number)),{...data,createdAt:serverTimestamp()});
+    await loadData();notify(id?"Invoice updated.":"Invoice saved.");resetInvoice();showView("invoices");
+  }catch(err){console.error(err);notify("Could not save invoice. Check your Firestore rules and try again.",true);}
+  finally{invoiceSaving=false;saveButton.disabled=false;saveButton.textContent=saveButton.dataset.originalText||"Save invoice";delete saveButton.dataset.originalText;}
 });
 $("#preview-invoice").addEventListener("click",()=>{
   const calc=calculateInvoice(),client=clients.find(c=>c.id===$("#invoice-client").value);
@@ -224,7 +238,7 @@ $("#client-list").addEventListener("click",async e=>{
   if(del){if(invoices.some(i=>i.clientId===del.dataset.deleteClient)){notify("This client has invoices. Keep the client record so invoice history stays intact.",true);return;}if(confirm("Delete this client?")){try{await deleteDoc(doc(clientCol,del.dataset.deleteClient));await loadData();notify("Client deleted.");}catch(err){notify("Could not delete client.",true);}}}
 });
 $("#settings-form").addEventListener("submit",async e=>{
-  e.preventDefault();settings={businessName:$("#business-name").value.trim(),ownerName:$("#owner-name").value.trim(),email:$("#business-email").value.trim(),phone:$("#business-phone").value.trim(),address:$("#business-address").value.trim(),currency:$("#business-currency").value,logoUrl:$("#logo-url").value.trim(),signatureUrl:$("#signature-url").value.trim(),invoicePrefix:$("#invoice-prefix").value.trim()||"TM",updatedAt:serverTimestamp()};
+  e.preventDefault();settings={businessName:$("#business-name").value.trim(),ownerName:$("#owner-name").value.trim(),email:$("#business-email").value.trim(),phone:$("#business-phone").value.trim(),phone2:$("#business-phone2").value.trim(),address:$("#business-address").value.trim(),phonepeQrUrl:$("#phonepe-qr-url").value.trim(),bankHolder:$("#bank-holder").value.trim(),bankName:$("#bank-name").value.trim(),bankAccount:$("#bank-account").value.trim(),bankIfsc:$("#bank-ifsc").value.trim(),bankBranch:$("#bank-branch").value.trim(),upiId:$("#upi-id").value.trim(),currency:$("#business-currency").value,logoUrl:$("#logo-url").value.trim(),signatureUrl:$("#signature-url").value.trim(),invoicePrefix:$("#invoice-prefix").value.trim()||"TM",updatedAt:serverTimestamp()};
   try{await setDoc(settingsRef,settings,{merge:true});const logo=settings.logoUrl;if(logo){$("#brand-logo").src=logo;$("#brand-logo").style.display="block";}else{$("#brand-logo").style.display="none";}notify("Settings saved.");}catch(err){console.error(err);notify("Could not save settings. Check your Firestore rules.",true);}
 });
 const logoutModal=$("#logout-modal");
