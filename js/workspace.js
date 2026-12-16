@@ -24,9 +24,9 @@ function showView(name){
   if(name==="new-invoice" && !$("#invoice-number").value) $("#invoice-number").value=nextInvoiceNumber();
 }
 function nextInvoiceNumber(){
-  const prefix=settings.invoicePrefix||"THAR";
+  const prefix=(!settings.invoicePrefix||settings.invoicePrefix==="THAR")?"TM":settings.invoicePrefix;
   const max=invoices.reduce((m,x)=>Math.max(m,Number(String(x.number||"").match(/(\d+)$/)?.[1]||0)),0);
-  return prefix+"-"+String(max+1).padStart(4,"0");
+  return prefix+String(max+1).padStart(3,"0");
 }
 function invoiceStatus(inv){
   const total=Number(inv.total)||0, paid=Number(inv.paid)||0;
@@ -87,7 +87,7 @@ async function loadData(){
   $("#business-name").value=settings.businessName||"Thar.mov";$("#owner-name").value=settings.ownerName||"Tharsan";
   $("#business-email").value=settings.email||currentUser.email||"";$("#business-phone").value=settings.phone||"";
   $("#business-address").value=settings.address||"";$("#business-currency").value=settings.currency||"INR";
-  $("#logo-url").value=settings.logoUrl||"";$("#invoice-prefix").value=settings.invoicePrefix||"THAR";
+  $("#logo-url").value=settings.logoUrl||"";$("#invoice-prefix").value=(!settings.invoicePrefix||settings.invoicePrefix==="THAR")?"TM":settings.invoicePrefix;
   $("#account-email").textContent=currentUser.email||"Signed in";renderAll();
 }
 function addItemRow(item={description:"",qty:1,rate:0}){
@@ -163,7 +163,7 @@ $("#client-list").addEventListener("click",async e=>{
   if(del){if(invoices.some(i=>i.clientId===del.dataset.deleteClient)){notify("This client has invoices. Keep the client record so invoice history stays intact.",true);return;}if(confirm("Delete this client?")){try{await deleteDoc(doc(clientCol,del.dataset.deleteClient));await loadData();notify("Client deleted.");}catch(err){notify("Could not delete client.",true);}}}
 });
 $("#settings-form").addEventListener("submit",async e=>{
-  e.preventDefault();settings={businessName:$("#business-name").value.trim(),ownerName:$("#owner-name").value.trim(),email:$("#business-email").value.trim(),phone:$("#business-phone").value.trim(),address:$("#business-address").value.trim(),currency:$("#business-currency").value,logoUrl:$("#logo-url").value.trim(),invoicePrefix:$("#invoice-prefix").value.trim()||"THAR",updatedAt:serverTimestamp()};
+  e.preventDefault();settings={businessName:$("#business-name").value.trim(),ownerName:$("#owner-name").value.trim(),email:$("#business-email").value.trim(),phone:$("#business-phone").value.trim(),address:$("#business-address").value.trim(),currency:$("#business-currency").value,logoUrl:$("#logo-url").value.trim(),invoicePrefix:$("#invoice-prefix").value.trim()||"TM",updatedAt:serverTimestamp()};
   try{await setDoc(settingsRef,settings,{merge:true});const logo=settings.logoUrl;if(logo){$("#brand-logo").src=logo;$("#brand-logo").style.display="block";}else{$("#brand-logo").style.display="none";}notify("Settings saved.");}catch(err){console.error(err);notify("Could not save settings. Check your Firestore rules.",true);}
 });
 const logoutModal=$("#logout-modal");
