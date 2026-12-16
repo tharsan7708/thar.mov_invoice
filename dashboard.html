@@ -1,88 +1,72 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b0b0d">
-  <title>Dashboard | Thar.mov Invoice Studio</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0b0d"><title>Workspace | Thar.mov Invoice Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body class="app-page">
-  <div class="app-layout">
-    <aside class="sidebar" id="sidebar">
-      <a class="brand-lockup sidebar-brand" href="dashboard.html">
-        <div class="brand-mark" aria-hidden="true">T<span>.</span></div>
-        <div><div class="brand-name">Thar<span>.mov</span></div><div class="brand-caption">INVOICE STUDIO</div></div>
-      </a>
-      <nav class="side-nav" aria-label="Main navigation">
-        <a class="nav-link active" href="dashboard.html"><span>▦</span> Dashboard</a>
-        <a class="nav-link disabled-link" href="#" aria-disabled="true"><span>＋</span> New invoice</a>
-        <a class="nav-link disabled-link" href="#" aria-disabled="true"><span>▤</span> Invoices</a>
-        <a class="nav-link disabled-link" href="#" aria-disabled="true"><span>♧</span> My clients</a>
-        <a class="nav-link disabled-link" href="#" aria-disabled="true"><span>⚙</span> Settings</a>
-      </nav>
-      <div class="sidebar-bottom">
-        <div class="sidebar-user"><strong>THARSAN</strong><span>Thar.mov workspace</span></div>
-        <button class="btn btn-quiet logout-button" data-logout type="button">↪ Log out</button>
-      </div>
-    </aside>
-    <main class="main-content">
-      <header class="topbar">
-        <button class="icon-button mobile-menu" id="mobile-menu" type="button" aria-label="Open navigation">☰</button>
-        <div class="topbar-title"><span class="eyebrow">THAR.MOV / WORKSPACE</span><span class="topbar-page">Dashboard</span></div>
-        <button class="btn btn-primary" type="button" disabled title="Invoice creation is coming in the next build">＋ New invoice</button>
-      </header>
-      <section class="dashboard-content">
-        <div class="welcome-row">
-          <div>
-            <p class="eyebrow" id="today-label">YOUR BUSINESS OVERVIEW</p>
-            <h1 class="welcome-title"><span id="greeting">Good day</span>, Tharsan<span class="gold">!</span></h1>
-            <p class="muted">Here’s how your freelance business is doing.</p>
-          </div>
-          <div class="date-chip" id="today-date"></div>
-        </div>
-
-        <section class="filter-panel" aria-label="Dashboard date filters">
-          <div class="filter-heading"><div><span class="section-kicker">PERFORMANCE</span><h2>Financial overview</h2></div><button id="reset-filters" class="text-button" type="button">Reset filters</button></div>
-          <div class="filter-controls">
-            <label><span>Period</span><select id="period-filter"><option value="all">All time</option><option value="month">This month</option><option value="year">This year</option><option value="custom">Custom range</option></select></label>
-            <label class="custom-date" id="from-wrap" hidden><span>From</span><input id="date-from" type="date"></label>
-            <label class="custom-date" id="to-wrap" hidden><span>To</span><input id="date-to" type="date"></label>
-          </div>
-          <p class="muted small" id="filter-caption">Showing all recorded invoices</p>
-        </section>
-
-        <section class="metric-grid" aria-label="Invoice totals">
-          <article class="metric-card"><div class="metric-label">TOTAL BILLED</div><div class="metric-value" id="total-billed">₹0.00</div><div class="metric-note">Across all invoices</div></article>
-          <article class="metric-card"><div class="metric-label">TOTAL PAID</div><div class="metric-value green" id="total-paid">₹0.00</div><div class="metric-note">Received from clients</div></article>
-          <article class="metric-card"><div class="metric-label">PENDING</div><div class="metric-value red" id="total-pending">₹0.00</div><div class="metric-note">Yet to be collected</div></article>
-        </section>
-
-        <section class="chart-panel">
-          <div class="panel-heading"><div><span class="section-kicker">CASH FLOW</span><h2>Billing activity</h2></div><span class="chart-legend"><i></i> Billed</span></div>
-          <div class="chart-placeholder" id="chart-placeholder"><div class="chart-empty-icon">⌁</div><p>Your billing activity will appear here.</p><span>Connect Firebase and add invoices to see your trend.</span></div>
-        </section>
-
-        <section class="table-panel">
-          <div class="panel-heading"><div><span class="section-kicker">FOLLOW UP</span><h2>Outstanding invoices</h2></div><span class="count-pill" id="pending-count">0 pending</span></div>
-          <div class="table-scroll"><table><thead><tr><th>INVOICE</th><th>CLIENT</th><th>DATE</th><th>INVOICE TOTAL</th><th>PAID</th><th>BALANCE DUE</th><th>STATUS</th></tr></thead><tbody id="pending-invoices"><tr><td colspan="7" class="empty-cell">No outstanding invoices yet. Your pending bills will appear here.</td></tr></tbody></table></div>
-        </section>
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand-lockup sidebar-brand" href="dashboard.html">
+      <div class="brand-mark brand-image-wrap"><img id="brand-logo" src="assets/tharmov-logo.webp" alt="Thar.mov logo" onerror="this.style.display='none';this.parentElement.classList.add('brand-fallback')"><span class="brand-fallback-text">T<span>.</span></span></div>
+      <div><div class="brand-name">Thar<span>.mov</span></div><div class="brand-caption">INVOICE STUDIO</div></div>
+    </a>
+    <nav class="side-nav" aria-label="Main navigation">
+      <button class="nav-link active" data-view="dashboard"><span>▦</span> Dashboard</button>
+      <button class="nav-link" data-view="new-invoice"><span>＋</span> New invoice</button>
+      <button class="nav-link" data-view="invoices"><span>▤</span> Invoices</button>
+      <button class="nav-link" data-view="clients"><span>♧</span> My clients</button>
+      <button class="nav-link" data-view="settings"><span>⚙</span> Settings</button>
+    </nav>
+    <div class="sidebar-bottom"><div class="sidebar-user"><strong>THARSAN</strong><span>Thar.mov workspace</span></div><button class="btn btn-quiet logout-button" data-logout type="button">↪ Log out</button></div>
+  </aside>
+  <main class="main-content">
+    <header class="topbar"><button class="icon-button mobile-menu" id="mobile-menu" type="button" aria-label="Open navigation">☰</button><div class="topbar-title"><span class="eyebrow">THAR.MOV / WORKSPACE</span><span class="topbar-page" id="page-title">Dashboard</span></div><button class="btn btn-primary" id="top-new-invoice" type="button">＋ New invoice</button></header>
+    <div class="dashboard-content">
+      <section class="view active" id="view-dashboard">
+        <div class="welcome-row"><div><p class="eyebrow">YOUR BUSINESS OVERVIEW</p><h1 class="welcome-title"><span id="greeting">Good day</span>, Tharsan<span class="gold">!</span></h1><p class="muted">Here’s how your freelance business is doing.</p></div><div class="date-chip" id="today-date"></div></div>
+        <section class="filter-panel"><div class="filter-heading"><div><span class="section-kicker">PERFORMANCE</span><h2>Financial overview</h2></div><button id="reset-filters" class="text-button" type="button">Reset filters</button></div><div class="filter-controls"><label><span>Period</span><select id="period-filter"><option value="all">All time</option><option value="month">This month</option><option value="year">This year</option><option value="custom">Custom range</option></select></label><label id="from-wrap" hidden><span>From</span><input id="date-from" type="date"></label><label id="to-wrap" hidden><span>To</span><input id="date-to" type="date"></label></div><p class="muted small" id="filter-caption">Loading your invoices…</p></section>
+        <section class="metric-grid"><article class="metric-card"><div class="metric-label">TOTAL BILLED</div><div class="metric-value" id="total-billed">₹0.00</div><div class="metric-note">Across all invoices</div></article><article class="metric-card"><div class="metric-label">TOTAL PAID</div><div class="metric-value green" id="total-paid">₹0.00</div><div class="metric-note">Received from clients</div></article><article class="metric-card"><div class="metric-label">PENDING</div><div class="metric-value red" id="total-pending">₹0.00</div><div class="metric-note">Yet to be collected</div></article></section>
+        <section class="chart-panel"><div class="panel-heading"><div><span class="section-kicker">CASH FLOW</span><h2>Billing activity</h2></div><span class="chart-legend"><i></i> Billed</span></div><div class="chart-placeholder" id="billing-chart"><p class="muted">Your billing activity will appear here after your first invoice.</p></div></section>
+        <section class="table-panel"><div class="panel-heading"><div><span class="section-kicker">FOLLOW UP</span><h2>Outstanding invoices</h2></div><span class="count-pill" id="pending-count">0 pending</span></div><div class="table-scroll"><table><thead><tr><th>INVOICE</th><th>CLIENT</th><th>DATE</th><th>TOTAL</th><th>PAID</th><th>BALANCE</th><th>STATUS</th></tr></thead><tbody id="pending-invoices"><tr><td colspan="7" class="empty-cell">Loading…</td></tr></tbody></table></div></section>
       </section>
-    </main>
-  </div>
-
-  <div class="modal-backdrop" id="logout-modal" hidden>
-    <section class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="logout-title">
-      <div class="modal-icon">✓</div>
-      <p class="eyebrow">THAR.MOV INVOICE STUDIO</p>
-      <h2 id="logout-title">Thank you, Tharsan!</h2>
-      <p class="muted">Are you sure you want to log out of your workspace?</p>
-      <div class="modal-actions"><button class="btn btn-quiet" id="cancel-logout" type="button">Stay here</button><button class="btn btn-primary" id="confirm-logout" type="button">Yes, log out</button></div>
-    </section>
-  </div>
-  <script type="module" src="js/dashboard.js"></script>
-</body>
-</html>
+      <section class="view" id="view-new-invoice">
+        <div class="page-intro"><p class="eyebrow">BILLING / CREATE</p><h1 class="page-heading">Create invoice</h1><p class="muted">Prepare a professional invoice and save it to your workspace.</p></div>
+        <form id="invoice-form" class="form-panel">
+          <input type="hidden" id="invoice-id">
+          <div class="form-grid"><label>Invoice number<input id="invoice-number" required></label><label>Invoice date<input id="invoice-date" type="date" required></label><label>Due date<input id="due-date" type="date"></label><label>Client<select id="invoice-client" required><option value="">Choose a client</option></select></label></div>
+          <div class="panel-heading line-heading"><div><span class="section-kicker">ITEMS & SERVICES</span><h2>Invoice items</h2></div><button class="btn btn-quiet" id="add-item" type="button">＋ Add item</button></div>
+          <div class="table-scroll"><table class="items-table"><thead><tr><th>DESCRIPTION</th><th>QTY</th><th>RATE (₹)</th><th>AMOUNT (₹)</th><th></th></tr></thead><tbody id="invoice-items"></tbody></table></div>
+          <div class="invoice-bottom"><label>Notes<textarea id="invoice-notes" rows="3" placeholder="Payment terms or additional notes"></textarea></label><div class="totals-box"><div><span>Subtotal</span><strong id="invoice-subtotal">₹0.00</strong></div><div><span>Tax (%)</span><input id="invoice-tax" type="number" min="0" max="100" step="0.01" value="0"></div><div class="grand-total"><span>Total</span><strong id="invoice-total">₹0.00</strong></div><label>Amount paid (₹)<input id="invoice-paid" type="number" min="0" step="0.01" value="0"></label></div></div>
+          <div class="form-actions"><button class="btn btn-quiet" id="clear-invoice" type="button">Clear</button><button class="btn btn-quiet" id="preview-invoice" type="button">Preview / Print</button><button class="btn btn-primary" type="submit" id="save-invoice">Save invoice</button></div>
+        </form>
+      </section>
+      <section class="view" id="view-invoices">
+        <div class="page-intro"><p class="eyebrow">BILLING / RECORDS</p><h1 class="page-heading">Invoices</h1><p class="muted">Search, review, edit and track payments for your invoices.</p></div>
+        <section class="table-panel"><div class="list-toolbar"><input id="invoice-search" placeholder="Search invoice number or client…"><select id="invoice-status-filter"><option value="all">All statuses</option><option value="Paid">Paid</option><option value="Partially paid">Partially paid</option><option value="Pending">Pending</option></select></div><div class="table-scroll"><table><thead><tr><th>INVOICE</th><th>CLIENT</th><th>DATE</th><th>TOTAL</th><th>PAID</th><th>BALANCE</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="invoice-list"><tr><td colspan="8" class="empty-cell">Loading…</td></tr></tbody></table></div></section>
+      </section>
+      <section class="view" id="view-clients">
+        <div class="page-intro"><p class="eyebrow">PEOPLE / DIRECTORY</p><h1 class="page-heading">My clients</h1><p class="muted">Keep your client contact details ready for faster invoicing.</p></div>
+        <section class="form-panel compact-panel"><div class="panel-heading"><div><span class="section-kicker">CLIENT DETAILS</span><h2 id="client-form-title">Add a client</h2></div></div><form id="client-form"><input type="hidden" id="client-id"><div class="form-grid"><label>Client / business name<input id="client-name" required></label><label>Email<input id="client-email" type="email"></label><label>Phone<input id="client-phone" type="tel"></label><label>Address<input id="client-address"></label></div><div class="form-actions"><button class="btn btn-quiet" id="cancel-client-edit" type="button" hidden>Cancel edit</button><button class="btn btn-primary" type="submit" id="save-client">Save client</button></div></form></section>
+        <section class="table-panel"><div class="list-toolbar"><input id="client-search" placeholder="Search clients…"></div><div class="table-scroll"><table><thead><tr><th>CLIENT</th><th>EMAIL</th><th>PHONE</th><th>ADDRESS</th><th>ACTIONS</th></tr></thead><tbody id="client-list"><tr><td colspan="5" class="empty-cell">Loading…</td></tr></tbody></table></div></section>
+      </section>
+      <section class="view" id="view-settings">
+        <div class="page-intro"><p class="eyebrow">WORKSPACE / PREFERENCES</p><h1 class="page-heading">Settings</h1><p class="muted">Manage your business identity and invoice defaults.</p></div>
+        <form id="settings-form" class="form-panel">
+          <div class="panel-heading"><div><span class="section-kicker">BUSINESS PROFILE</span><h2>Your invoice details</h2></div></div>
+          <div class="form-grid"><label>Business / display name<input id="business-name" value="Thar.mov"></label><label>Your name<input id="owner-name" value="Tharsan"></label><label>Business email<input id="business-email" type="email"></label><label>Phone number<input id="business-phone" type="tel"></label><label>Address<textarea id="business-address" rows="2"></textarea></label><label>Currency<select id="business-currency"><option value="INR">Indian Rupee (₹)</option></select></label><label>Logo image URL<input id="logo-url" type="url" placeholder="Optional hosted image URL"></label><label>Invoice prefix<input id="invoice-prefix" value="THAR"></label></div>
+          <p class="muted small">Your exact logo image can be added here once the original logo file is uploaded. The screenshot you just sent is a dashboard screenshot, not a standalone logo image.</p>
+          <div class="form-actions"><button class="btn btn-primary" type="submit">Save settings</button></div>
+        </form>
+        <section class="form-panel compact-panel"><div class="panel-heading"><div><span class="section-kicker">ACCOUNT</span><h2>Signed-in account</h2></div></div><p class="muted" id="account-email">Checking account…</p><p class="muted small">Your invoices, clients and settings are stored under your signed-in Firebase account.</p></section>
+      </section>
+      <p class="toast" id="toast" role="status" aria-live="polite"></p>
+    </div>
+  </main>
+</div>
+<div class="modal-backdrop" id="logout-modal" hidden><section class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="logout-title"><div class="modal-icon">✓</div><p class="eyebrow">THAR.MOV INVOICE STUDIO</p><h2 id="logout-title">Thank you, Tharsan!</h2><p class="muted">Are you sure you want to log out of your workspace?</p><div class="modal-actions"><button class="btn btn-quiet" id="cancel-logout" type="button">Stay here</button><button class="btn btn-primary" id="confirm-logout" type="button">Yes, log out</button></div></section></div>
+<script type="module" src="js/workspace.js"></script>
+</body></html>
