@@ -87,7 +87,7 @@ async function loadData(){
   $("#business-name").value=settings.businessName||"Thar.mov";$("#owner-name").value=settings.ownerName||"Tharsan";
   $("#business-email").value=settings.email||currentUser.email||"";$("#business-phone").value=settings.phone||"";
   $("#business-address").value=settings.address||"";$("#business-currency").value=settings.currency||"INR";
-  $("#logo-url").value=settings.logoUrl||"";$("#invoice-prefix").value=(!settings.invoicePrefix||settings.invoicePrefix==="THAR")?"TM":settings.invoicePrefix;
+  $("#logo-url").value=settings.logoUrl||"";$("#signature-url").value=settings.signatureUrl||"";$("#invoice-prefix").value=(!settings.invoicePrefix||settings.invoicePrefix==="THAR")?"TM":settings.invoicePrefix;
   $("#account-email").textContent=currentUser.email||"Signed in";renderAll();
 }
 function addItemRow(item={description:"",qty:1,rate:0}){
@@ -176,10 +176,10 @@ function printInvoice(inv){
 </style></head><body>
 <main class="invoice-sheet">
   <header class="top">
-    <div class="brand"><img src="${safe(logo)}" alt="Thar.mov logo"><div><p class="brand-name">${safe(businessName)}</p><div class="business-meta">${safe([s.ownerName,s.address,s.email,s.phone].filter(Boolean).join("\\n"))}</div></div></div>
+    <div class="brand"><img src="${safe(logo)}" alt="Thar.mov logo"><div><p class="brand-name">${safe(businessName)}</p><div class="business-meta">${safe([s.ownerName,s.address,s.email,s.phone].filter(Boolean).join("\n"))}</div></div></div>
     <div class="invoice-meta"><h1>INVOICE</h1><p><strong>${safe(inv.number)}</strong></p><p>Date: ${safe(inv.date||"—")}</p><p>Due: ${safe(inv.dueDate||"—")}</p></div>
   </header>
-  <section class="section"><p class="section-title">Bill to</p><div class="bill-card"><strong>${safe(client.name||"—")}</strong><p>${safe([client.address,client.email,client.phone].filter(Boolean).join("\\n"))}</p></div></section>
+  <section class="section"><p class="section-title">Bill to</p><div class="bill-card"><strong>${safe(client.name||"—")}</strong><p>${safe([client.address,client.email,client.phone].filter(Boolean).join("\n"))}</p></div></section>
   <table><thead><tr><th>Description</th><th class="number">Qty</th><th class="number">Rate</th><th class="number">Amount</th></tr></thead><tbody>${itemRows}</tbody></table>
   <div class="summary-row"><div class="totals">
     <div class="total-line"><span>Subtotal</span><strong>${money(inv.subtotal)}</strong></div>
@@ -234,7 +234,7 @@ $("#client-list").addEventListener("click",async e=>{
   if(del){if(invoices.some(i=>i.clientId===del.dataset.deleteClient)){notify("This client has invoices. Keep the client record so invoice history stays intact.",true);return;}if(confirm("Delete this client?")){try{await deleteDoc(doc(clientCol,del.dataset.deleteClient));await loadData();notify("Client deleted.");}catch(err){notify("Could not delete client.",true);}}}
 });
 $("#settings-form").addEventListener("submit",async e=>{
-  e.preventDefault();settings={businessName:$("#business-name").value.trim(),ownerName:$("#owner-name").value.trim(),email:$("#business-email").value.trim(),phone:$("#business-phone").value.trim(),address:$("#business-address").value.trim(),currency:$("#business-currency").value,logoUrl:$("#logo-url").value.trim(),invoicePrefix:$("#invoice-prefix").value.trim()||"TM",updatedAt:serverTimestamp()};
+  e.preventDefault();settings={businessName:$("#business-name").value.trim(),ownerName:$("#owner-name").value.trim(),email:$("#business-email").value.trim(),phone:$("#business-phone").value.trim(),address:$("#business-address").value.trim(),currency:$("#business-currency").value,logoUrl:$("#logo-url").value.trim(),signatureUrl:$("#signature-url").value.trim(),invoicePrefix:$("#invoice-prefix").value.trim()||"TM",updatedAt:serverTimestamp()};
   try{await setDoc(settingsRef,settings,{merge:true});const logo=settings.logoUrl;if(logo){$("#brand-logo").src=logo;$("#brand-logo").style.display="block";}else{$("#brand-logo").style.display="none";}notify("Settings saved.");}catch(err){console.error(err);notify("Could not save settings. Check your Firestore rules.",true);}
 });
 const logoutModal=$("#logout-modal");
