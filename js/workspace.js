@@ -131,13 +131,14 @@ function printInvoice(inv){
   const billedTo=[client.phone,client.email,client.address].filter(Boolean).join("\n");
   const itemRows=(inv.items||[]).map((x,i)=>'<tr><td class="serial">'+(i+1)+'</td><td><div class="description-box">'+safe(x.description)+'</div></td><td>'+safe(x.length||"—")+'</td><td class="number">'+money(x.rate)+'</td><td class="number">'+safe(x.qty)+'</td><td class="number amount">'+money((Number(x.qty)||0)*(Number(x.rate)||0))+'</td></tr>').join("");
   const total=Number(inv.total)||0, paid=Number(inv.paid)||0, balance=Math.max(0,total-paid);
-  const status=balance<=0?"PAID":"PAYMENT PENDING", statusColor=balance<=0?"#29966b":"#c85b55";
+  const status=balance<=0?"PAID":paid>0?"PARTIALLY PAID":"PAYMENT PENDING", statusColor=balance<=0?"#29966b":"#c85b55";
+  const documentTitle=balance<=0?"PAYMENT RECEIPT":paid>0?"PART PAYMENT RECEIPT":"INVOICE";
   const paymentDetails=[s.bankHolder,s.bankName,s.bankAccount,s.bankIfsc,s.bankBranch,s.upiId].filter(Boolean);
   const paymentBlock=(s.phonepeQrUrl||paymentDetails.length)?`<section class="payment-block">${s.phonepeQrUrl?`<div class="qr-wrap"><img src="${safe(s.phonepeQrUrl)}" alt="PhonePe payment QR"><strong>SCAN TO PAY VIA PHONEPE</strong></div>`:""}${paymentDetails.length?`<div class="bank-details"><strong>PAY VIA UPI / BANK TRANSFER</strong>${s.bankHolder?`<p>A/C Holder: ${safe(s.bankHolder)}</p>`:""}${s.bankName?`<p>Bank: ${safe(s.bankName)}</p>`:""}${s.bankAccount?`<p>A/C No: ${safe(s.bankAccount)}</p>`:""}${s.bankIfsc?`<p>IFSC: ${safe(s.bankIfsc)}</p>`:""}${s.bankBranch?`<p>Branch: ${safe(s.bankBranch)}</p>`:""}${s.upiId?`<p>UPI ID: ${safe(s.upiId)}</p>`:""}</div>`:""}</section>`:"";
   const signature=s.signatureUrl?'<img class="signature-image" src="'+safe(s.signatureUrl)+'" alt="Authorized signature">':'<div class="signature-line"></div>';
   w.document.open();
   w.document.write(`<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safe(inv.number)} - ${safe(businessName)}</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${documentTitle} ${safe(inv.number)} - ${safe(businessName)}</title>
 <style>
 @page{size:A4 portrait;margin:0}*{box-sizing:border-box}
 html,body{margin:0;padding:0;background:#fff;color:#242424;font-family:Arial,Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -171,7 +172,7 @@ tbody tr{break-inside:avoid}th:nth-child(1),td.serial{width:8%;text-align:center
 @media print{html,body{width:210mm;min-height:297mm;background:#fff}.invoice-sheet{margin:0;width:210mm;min-height:297mm;box-shadow:none;page-break-after:always}.invoice-sheet:last-child{page-break-after:auto}}
 </style></head><body><main class="invoice-sheet">
 <header class="invoice-head"><div class="brand"><img src="${safe(logo)}" alt="Thar.mov logo"><div><div class="brand-name">${safe(businessName)}</div><div class="brand-tag">SHOOT / EDIT / CREATE</div></div></div>
-<div class="invoice-meta"><h1>INVOICE</h1><p>No. <strong>${safe(inv.number)}</strong></p><p>${safe(inv.date||"—")}</p></div></header>
+<div class="invoice-meta"><h1>${documentTitle}</h1><p>No. <strong>${safe(inv.number)}</strong></p><p>${safe(inv.date||"—")}</p></div></header>
 <section class="parties"><div><p class="party-label">BILLED BY</p><p class="party-name">THARSAN</p><p class="party-details">${safe(billedBy)}</p></div>
 <div class="party-right"><p class="party-label">BILLED TO</p><p class="party-name">${safe(client.name||"—")}</p><p class="party-details">${safe(billedTo)}</p></div></section>
 <p class="items-title">Invoice items</p>
@@ -180,7 +181,7 @@ tbody tr{break-inside:avoid}th:nth-child(1),td.serial{width:8%;text-align:center
 <div class="total-line"><span>Subtotal</span><strong>${money(inv.subtotal)}</strong></div>
 <div class="total-line"><span>Tax (${Number(inv.tax)||0}%)</span><strong>${money(total-(Number(inv.subtotal)||0))}</strong></div>
 <div class="total-line grand"><span>Total due</span><strong>${money(total)}</strong></div>
-<div class="total-line"><span>Amount paid</span><strong>${money(paid)}</strong></div>
+<div class="total-line"><span>${paid>0?"Amount received":"Amount paid"}</span><strong>${money(paid)}</strong></div>
 <div class="total-line"><span>Balance</span><strong>${money(balance)}</strong></div>
 <div class="payment-status">${status}</div></div></div>
 <p class="notes">${inv.notes?safe(inv.notes):""}</p>${paymentBlock}
