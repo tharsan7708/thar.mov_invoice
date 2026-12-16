@@ -35,6 +35,28 @@ function invoiceStatus(inv){
   return "Pending";
 }
 function invoiceBalance(inv){return Math.max(0,(Number(inv.total)||0)-(Number(inv.paid)||0));}
+// Older versions could save the same bill number under different Firestore document IDs.
+// Keep one visible record per invoice number without deleting any stored data.
+function deduplicateInvoices(rows){
+  const byNumber=new Map(), withoutNumber=[];
+  const timestamp=inv=>{
+    const value=inv.updatedAt||inv.createdAt;
+    if(value&&typeof value.toMillis==="function")return value.toMillis();
+    if(value&&Number.isFinite(value.seconds))return value.seconds*1000;
+    const parsed=Date.parse(value||"");
+    return Number.isFinite(parsed)?parsed:0;
+  };
+  for(const inv of rows){
+    const key=String(inv.number||"").trim().toUpperCase();
+    if(!key){withoutNumber.push(inv);continue;}
+    const previous=byNumber.get(key);
+    if(!previous||timestamp(inv)>timestamp(previous)||
+      (timestamp(inv)===timestamp(previous)&&(Number(inv.paid)||0)>(Number(previous.paid)||0))){
+      byNumber.set(key,inv);
+    }
+  }
+  return [...byNumber.values(),...withoutNumber];
+}
 function renderClientOptions(selected=""){
   $("#invoice-client").innerHTML='<option value="">Choose a client</option>'+clients.map(c=>'<option value="'+safe(c.id)+'" '+(c.id===selected?"selected":"")+'>'+safe(c.name)+'</option>').join("");
 }
@@ -82,7 +104,7 @@ function renderClients(){
 function renderAll(){renderClientOptions($("#invoice-client").value);renderDashboard();renderInvoices();renderClients();}
 async function loadData(){
   const [cs,is,ss]=await Promise.all([getDocs(clientCol),getDocs(invoiceCol),getDoc(settingsRef)]);
-  clients=cs.docs.map(d=>({id:d.id,...d.data()})); invoices=is.docs.map(d=>({id:d.id,...d.data()}));
+  clients=cs.docs.map(d=>({id:d.id,...d.data()})); invoices=deduplicateInvoices(is.docs.map(d=>({id:d.id,...d.data()})));
   settings=ss.exists()?ss.data():{};
   $("#business-name").value=settings.businessName||"Thar.mov";$("#owner-name").value=settings.ownerName||"Tharsan";
   $("#business-email").value=settings.email||currentUser.email||"";$("#business-phone").value=settings.phone||"";
