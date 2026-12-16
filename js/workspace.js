@@ -1,6 +1,6 @@
 import { auth, db } from "./firebase.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-import { collection, addDoc, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+import { collection, addDoc, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 const $ = s => document.querySelector(s);
 const money = n => new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR"}).format(Number(n)||0);
@@ -211,9 +211,13 @@ $("#invoice-form").addEventListener("submit",async e=>{
   const saveButton=$("#save-invoice");invoiceSaving=true;saveButton.disabled=true;saveButton.dataset.originalText=saveButton.textContent;saveButton.textContent="Saving…";
   try{
     if(id)await updateDoc(doc(invoiceCol,id),data);
-    else await setDoc(doc(invoiceCol,encodeURIComponent(number)),{...data,createdAt:serverTimestamp()});
+    else await runTransaction(db,async transaction=>{
+      const invoiceRef=doc(invoiceCol,encodeURIComponent(number)),existing=await transaction.get(invoiceRef);
+      if(existing.exists())throw new Error("INVOICE_ALREADY_EXISTS");
+      transaction.set(invoiceRef,{...data,createdAt:serverTimestamp()});
+    });
     await loadData();notify(id?"Invoice updated.":"Invoice saved.");resetInvoice();showView("invoices");
-  }catch(err){console.error(err);notify("Could not save invoice. Check your Firestore rules and try again.",true);}
+  }catch(err){console.error(err);notify(err.message==="INVOICE_ALREADY_EXISTS"?"This invoice number already exists. The existing invoice was not duplicated.":"Could not save invoice. Check your Firestore rules and try again.",true);}
   finally{invoiceSaving=false;saveButton.disabled=false;saveButton.textContent=saveButton.dataset.originalText||"Save invoice";delete saveButton.dataset.originalText;}
 });
 $("#preview-invoice").addEventListener("click",()=>{
