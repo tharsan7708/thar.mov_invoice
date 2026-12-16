@@ -90,16 +90,20 @@ async function loadData(){
   $("#logo-url").value=settings.logoUrl||"";$("#signature-url").value=settings.signatureUrl||"";$("#invoice-prefix").value=(!settings.invoicePrefix||settings.invoicePrefix==="THAR")?"TM":settings.invoicePrefix;
   $("#account-email").textContent=currentUser.email||"Signed in";renderAll();
 }
-function addItemRow(item={description:"",qty:1,rate:0}){
+function updateItemSerials(){
+  document.querySelectorAll(".invoice-item-row").forEach((row,index)=>{row.querySelector(".item-serial").textContent=String(index+1);});
+}
+function addItemRow(item={description:"",length:"",qty:1,rate:0}){
   const tr=document.createElement("tr");tr.className="invoice-item-row";
-  tr.innerHTML='<td><input class="item-description" required placeholder="Service or product"></td><td><input class="item-qty" type="number" min="0.01" step="0.01" value="'+safe(item.qty)+'"></td><td><input class="item-rate" type="number" min="0" step="0.01" value="'+safe(item.rate)+'"></td><td class="item-amount">₹0.00</td><td><button class="remove-item" type="button" aria-label="Remove item">×</button></td>';
+  tr.innerHTML='<td class="item-serial"></td><td><input class="item-description" required placeholder="Service or product"></td><td><input class="item-length" placeholder="e.g. 3 min"></td><td><input class="item-rate" type="number" min="0" step="0.01" value="'+safe(item.rate)+'"></td><td><input class="item-qty" type="number" min="0.01" step="0.01" value="'+safe(item.qty)+'"></td><td class="item-amount">₹0.00</td><td><button class="remove-item" type="button" aria-label="Remove item">×</button></td>';
   tr.querySelector(".item-description").value=item.description||"";
+  tr.querySelector(".item-length").value=item.length||"";
   tr.querySelectorAll("input").forEach(i=>i.addEventListener("input",calculateInvoice));
-  tr.querySelector(".remove-item").addEventListener("click",()=>{tr.remove();calculateInvoice();});
-  $("#invoice-items").append(tr);calculateInvoice();
+  tr.querySelector(".remove-item").addEventListener("click",()=>{tr.remove();updateItemSerials();calculateInvoice();});
+  $("#invoice-items").append(tr);updateItemSerials();calculateInvoice();
 }
 function collectItems(){
-  return [...document.querySelectorAll(".invoice-item-row")].map(r=>({description:r.querySelector(".item-description").value.trim(),qty:Number(r.querySelector(".item-qty").value)||0,rate:Number(r.querySelector(".item-rate").value)||0})).filter(x=>x.description&&x.qty>0);
+  return [...document.querySelectorAll(".invoice-item-row")].map(r=>({description:r.querySelector(".item-description").value.trim(),length:r.querySelector(".item-length").value.trim(),qty:Number(r.querySelector(".item-qty").value)||0,rate:Number(r.querySelector(".item-rate").value)||0})).filter(x=>x.description&&x.qty>0);
 }
 function calculateInvoice(){
   const items=collectItems(), subtotal=items.reduce((s,x)=>s+x.qty*x.rate,0), tax=Math.max(0,Number($("#invoice-tax").value)||0), total=subtotal*(1+tax/100);
@@ -120,79 +124,65 @@ function printInvoice(inv){
   const client=clients.find(c=>c.id===inv.clientId)||{name:inv.clientName||"",email:"",phone:"",address:""};
   const w=window.open("","_blank","width=1000,height=800");
   if(!w){notify("Please allow pop-ups to print or save invoices as PDF.",true);return;}
-  const itemRows=(inv.items||[]).map(x=>'<tr><td class="description"><div class="description-box">'+safe(x.description)+'</div></td><td class="number">'+safe(x.qty)+'</td><td class="number">'+money(x.rate)+'</td><td class="number">'+money((Number(x.qty)||0)*(Number(x.rate)||0))+'</td></tr>').join("");
-  const s=settings;
-  const logo=s.logoUrl||new URL("assets/tharmov-logo.webp",location.href).href;
-  const taxAmount=(Number(inv.total)||0)-(Number(inv.subtotal)||0);
+  const s=settings, logo=s.logoUrl||new URL("assets/tharmov-logo.webp",location.href).href;
   const businessName=s.businessName||"Thar.mov";
+  const billedBy=[s.ownerName,s.phone,s.email,s.address].filter(Boolean).join("\n");
+  const billedTo=[client.phone,client.email,client.address].filter(Boolean).join("\n");
+  const itemRows=(inv.items||[]).map((x,i)=>'<tr><td class="serial">'+(i+1)+'</td><td><div class="description-box">'+safe(x.description)+'</div></td><td>'+safe(x.length||"—")+'</td><td class="number">'+money(x.rate)+'</td><td class="number">'+safe(x.qty)+'</td><td class="number amount">'+money((Number(x.qty)||0)*(Number(x.rate)||0))+'</td></tr>').join("");
+  const total=Number(inv.total)||0, paid=Number(inv.paid)||0, balance=Math.max(0,total-paid);
+  const status=balance<=0?"PAID":"PAYMENT PENDING", statusColor=balance<=0?"#29966b":"#c85b55";
   const signature=s.signatureUrl?'<img class="signature-image" src="'+safe(s.signatureUrl)+'" alt="Authorized signature">':'<div class="signature-line"></div>';
   w.document.open();
   w.document.write(`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safe(inv.number)} - ${safe(businessName)}</title>
 <style>
-  @page{size:A4 portrait;margin:0}
-  *{box-sizing:border-box}
-  html,body{margin:0;padding:0;background:#fff;color:#202020;font-family:Arial,Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  body{font-size:11px;line-height:1.5}
-  .invoice-sheet{position:relative;width:210mm;min-height:297mm;margin:0 auto;padding:16mm 15mm 17mm;background:#fff}
-  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding-bottom:11mm;border-bottom:1px solid #c89a42}
-  .brand{display:flex;align-items:center;gap:13px;min-width:0}
-  .brand img{width:48px;height:48px;object-fit:contain}
-  .brand-name{font-size:21px;font-weight:700;letter-spacing:-.5px;color:#9a6b18;margin:0}
-  .business-meta{font-size:10px;color:#5f5f5f;margin-top:5px;white-space:pre-line}
-  .invoice-meta{text-align:right;min-width:145px}
-  .invoice-meta h1{font-size:21px;letter-spacing:1.4px;margin:0 0 8px;color:#222}
-  .invoice-meta p{margin:2px 0;color:#555;font-size:10px}
-  .invoice-meta strong{color:#222}
-  .section{margin-top:11mm}
-  .section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#9a6b18;font-weight:700;margin:0 0 7px}
-  .bill-card{border:1px solid #e6e0d4;border-radius:5px;padding:10px 12px;background:#fff}
-  .bill-card strong{font-size:12px;color:#222}
-  .bill-card p{margin:3px 0 0;color:#626262;font-size:10px;white-space:pre-line}
-  table{width:100%;border-collapse:collapse;margin-top:11mm}
-  thead{display:table-header-group}
-  th{background:#f7f3eb;color:#4b4438;font-size:9px;text-transform:uppercase;letter-spacing:.7px;font-weight:700;padding:10px 9px;border-top:1px solid #e6ddcc;border-bottom:1px solid #d8c7a5;text-align:left}
-  td{padding:11px 9px;border-bottom:1px solid #e9e9e9;font-size:10px;vertical-align:top}
-  tbody tr{break-inside:avoid}
-  .number{text-align:right;white-space:nowrap}
-  .description{width:52%;border-bottom:0;padding:5px 6px;vertical-align:stretch}\n  .description-box{display:block;width:100%;min-height:13mm;padding:9px 10px;border:1px solid #d7d0c4;border-radius:3px;background:#fff;color:#202020;white-space:pre-wrap;overflow-wrap:anywhere}
-  .summary-row{display:flex;justify-content:flex-end;margin-top:9mm}
-  .totals{width:76mm}
-  .total-line{display:flex;justify-content:space-between;gap:20px;padding:5px 2px;color:#555;font-size:10px}
-  .total-line strong{color:#222;font-weight:600}
-  .total-line.grand{border-top:1px solid #b99a62;border-bottom:1px solid #b99a62;margin:5px 0;padding:9px 2px;font-size:15px;font-weight:700;color:#222}
-  .total-line.grand strong{font-size:16px;color:#9a6b18}
-  .balance strong{color:#9a6b18}
-  .notes{margin-top:13mm;color:#555;font-size:10px;white-space:pre-line}
-  .footer{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-top:22mm;break-inside:avoid}
-  .thanks{color:#777;font-size:10px}
-  .signature{width:62mm;text-align:left;color:#555;font-size:10px}
-  .signature-image{display:block;max-width:52mm;max-height:20mm;object-fit:contain;object-position:left bottom;margin-bottom:3px}
-  .signature-line{height:18mm;border-bottom:1px solid #555;margin-bottom:5px}
-  .signature-label{font-size:9px;color:#777}
-  .footer-brand{font-size:10px;font-weight:700;color:#333;margin-bottom:4px}
-  @media screen{body{background:#ececec;padding:18px 0}.invoice-sheet{box-shadow:0 4px 24px #0002}}
-  @media print{html,body{width:210mm;min-height:297mm;background:#fff}.invoice-sheet{margin:0;box-shadow:none;width:210mm;min-height:297mm;page-break-after:always}.invoice-sheet:last-child{page-break-after:auto}}
-</style></head><body>
-<main class="invoice-sheet">
-  <header class="top">
-    <div class="brand"><img src="${safe(logo)}" alt="Thar.mov logo"><div><p class="brand-name">${safe(businessName)}</p><div class="business-meta">${safe([s.ownerName,s.address,s.email,s.phone].filter(Boolean).join("\n"))}</div></div></div>
-    <div class="invoice-meta"><h1>INVOICE</h1><p><strong>${safe(inv.number)}</strong></p><p>Date: ${safe(inv.date||"—")}</p><p>Due: ${safe(inv.dueDate||"—")}</p></div>
-  </header>
-  <section class="section"><p class="section-title">Bill to</p><div class="bill-card"><strong>${safe(client.name||"—")}</strong><p>${safe([client.address,client.email,client.phone].filter(Boolean).join("\n"))}</p></div></section>
-  <table><thead><tr><th>Description</th><th class="number">Qty</th><th class="number">Rate</th><th class="number">Amount</th></tr></thead><tbody>${itemRows}</tbody></table>
-  <div class="summary-row"><div class="totals">
-    <div class="total-line"><span>Subtotal</span><strong>${money(inv.subtotal)}</strong></div>
-    <div class="total-line"><span>Tax (${Number(inv.tax)||0}%)</span><strong>${money(taxAmount)}</strong></div>
-    <div class="total-line grand"><span>Total</span><strong>${money(inv.total)}</strong></div>
-    <div class="total-line"><span>Paid</span><strong>${money(inv.paid)}</strong></div>
-    <div class="total-line balance"><span>Balance due</span><strong>${money(invoiceBalance(inv))}</strong></div>
-  </div></div>
-  <p class="notes">${safe(inv.notes||"Thank you for your business.")}</p>
-  <footer class="footer"><div class="thanks">Thank you for your business.</div><div class="signature"><div class="footer-brand">For ${safe(businessName)}</div>${signature}<div class="signature-label">Authorized signature</div></div></footer>
-</main>
-<script>window.addEventListener("load",()=>setTimeout(()=>window.print(),350));<\/script>
-</body></html>`);
+@page{size:A4 portrait;margin:0}*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#fff;color:#242424;font-family:Arial,Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-size:10px;line-height:1.45}.invoice-sheet{width:210mm;min-height:297mm;margin:0 auto;padding:15mm 15mm 13mm;background:#fff}
+.invoice-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:9mm;border-bottom:1px solid #c99a42;gap:15px}
+.brand{display:flex;align-items:center;gap:12px}.brand img{width:48px;height:48px;object-fit:contain}
+.brand-name{font-size:20px;font-weight:800;letter-spacing:-.5px;color:#a87921}.brand-tag{font-size:8px;letter-spacing:2px;color:#777;margin-top:3px}
+.invoice-meta{text-align:right}.invoice-meta h1{font-size:21px;letter-spacing:1px;margin:0 0 3px}.invoice-meta p{margin:2px 0;color:#777;font-size:9px}.invoice-meta strong{color:#b27c1d}
+.parties{display:grid;grid-template-columns:1fr 1fr;gap:18mm;margin:8mm 0}
+.party-label{font-size:8px;letter-spacing:1.3px;font-weight:700;color:#999;margin:0 0 5px}
+.party-name{font-size:11px;font-weight:700;color:#292929;margin:0 0 4px;text-transform:uppercase}
+.party-details{font-size:9px;line-height:1.55;color:#777;white-space:pre-line;margin:0}.party-right{text-align:right}
+.items-title{font-size:9px;letter-spacing:1px;color:#999;text-transform:uppercase;font-weight:700;margin:0 0 7px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}thead{display:table-header-group}
+th{background:#171717;color:#d9a43c;font-size:8px;font-weight:700;text-align:left;padding:9px 7px}
+td{padding:7px;border-bottom:1px solid #e6e6e6;font-size:9px;vertical-align:middle;overflow-wrap:anywhere}
+tbody tr{break-inside:avoid}th:nth-child(1),td.serial{width:8%;text-align:center}th:nth-child(2){width:38%}th:nth-child(3){width:15%}th:nth-child(4){width:14%}th:nth-child(5){width:9%}th:nth-child(6){width:16%}
+.serial{text-align:center;color:#555}.description-box{display:block;width:100%;min-height:9mm;padding:7px 8px;border:1px solid #dedede;border-radius:4px;background:#fff;color:#252525;white-space:pre-wrap;overflow-wrap:anywhere}
+.number{text-align:right;white-space:nowrap}.amount{font-weight:700}
+.summary-wrap{display:flex;justify-content:flex-end;margin-top:8mm}.totals{width:75mm}
+.total-line{display:flex;justify-content:space-between;gap:15px;padding:4px 2px;font-size:9px;color:#777}.total-line strong{color:#333;font-weight:600}
+.total-line.grand{background:#171717;color:#dca63b;border-radius:4px;padding:8px 9px;margin:4px 0;font-size:12px;font-weight:700}.total-line.grand strong{color:#e6ad3e;font-size:13px}
+.payment-status{text-align:right;margin-top:7px;font-size:9px;font-weight:700;letter-spacing:.5px;color:${statusColor}}
+.notes{margin-top:12mm;color:#777;font-size:9px;white-space:pre-line}
+.footer{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-top:16mm;break-inside:avoid}
+.thanks{font-size:9px;color:#999;max-width:90mm}.signature{width:54mm;text-align:center;color:#777;font-size:9px}
+.signature-image{display:block;max-width:48mm;max-height:18mm;object-fit:contain;margin:0 auto 3px}.signature-line{height:16mm;border-bottom:1px solid #999;margin-bottom:4px}
+.signature-label{font-size:8px;color:#999}.bottom-line{border-top:1px solid #eee;margin-top:10mm;padding-top:5mm;text-align:center;font-size:8px;color:#aaa}
+@media screen{body{background:#eee;padding:18px 0}.invoice-sheet{box-shadow:0 4px 24px #0002}}
+@media print{html,body{width:210mm;min-height:297mm;background:#fff}.invoice-sheet{margin:0;width:210mm;min-height:297mm;box-shadow:none;page-break-after:always}.invoice-sheet:last-child{page-break-after:auto}}
+</style></head><body><main class="invoice-sheet">
+<header class="invoice-head"><div class="brand"><img src="${safe(logo)}" alt="Thar.mov logo"><div><div class="brand-name">${safe(businessName)}</div><div class="brand-tag">SHOOT / EDIT / CREATE</div></div></div>
+<div class="invoice-meta"><h1>INVOICE</h1><p>No. <strong>${safe(inv.number)}</strong></p><p>${safe(inv.date||"—")}</p></div></header>
+<section class="parties"><div><p class="party-label">BILLED BY</p><p class="party-name">${safe(s.ownerName||businessName)}</p><p class="party-details">${safe(billedBy)}</p></div>
+<div class="party-right"><p class="party-label">BILLED TO</p><p class="party-name">${safe(client.name||"—")}</p><p class="party-details">${safe(billedTo)}</p></div></section>
+<p class="items-title">Invoice items</p>
+<table><thead><tr><th>S.No</th><th>Description</th><th>Length</th><th class="number">Price</th><th class="number">Qty</th><th class="number">Amount</th></tr></thead><tbody>${itemRows}</tbody></table>
+<div class="summary-wrap"><div class="totals">
+<div class="total-line"><span>Subtotal</span><strong>${money(inv.subtotal)}</strong></div>
+<div class="total-line"><span>Tax (${Number(inv.tax)||0}%)</span><strong>${money(total-(Number(inv.subtotal)||0))}</strong></div>
+<div class="total-line grand"><span>Total due</span><strong>${money(total)}</strong></div>
+<div class="total-line"><span>Amount paid</span><strong>${money(paid)}</strong></div>
+<div class="total-line"><span>Balance</span><strong>${money(balance)}</strong></div>
+<div class="payment-status">${status}</div></div></div>
+<p class="notes">${safe(inv.notes||"Thank you for the opportunity to work together.")}</p>
+<footer class="footer"><div class="thanks">Thank you for the opportunity to work together.<br>Generated via Thar.mov Invoice Studio.</div><div class="signature">${signature}<div class="signature-label">${safe(s.ownerName||"Authorized signature")}</div></div></footer>
+<div class="bottom-line">${safe(businessName)}${s.phone?" · "+safe(s.phone):""}${s.email?" · "+safe(s.email):""}</div>
+</main><script>window.addEventListener("load",()=>setTimeout(()=>window.print(),400));<\/script></body></html>`);
   w.document.close();
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
